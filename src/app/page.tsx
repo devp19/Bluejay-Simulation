@@ -1,11 +1,9 @@
 
 "use client";
 
-import Image from "next/image";
-import { IconCalendar, IconStack2, IconInfoCircle } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { IconInfoCircle } from "@tabler/icons-react";
+import { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { LiaGithub } from "react-icons/lia";
 import { IoIosArrowForward } from "react-icons/io";
 import { PlusIcon } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -26,7 +24,6 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -53,7 +50,6 @@ import {
 export default function BluejaySimulation() {
   const [exiting, setExiting] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [lightMode, setLightMode] = useState(false);
   const [activeSection, setActiveSection] = useState('introduction');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -66,7 +62,15 @@ export default function BluejaySimulation() {
   const [personas, setPersonas] = useState<{ name: string; description: string; goal: string; calls: number }[]>([]);
   const [showPersonaForm, setShowPersonaForm] = useState(false);
   const [newPersona, setNewPersona] = useState({ name: '', description: '', goal: '', calls: 1 });
-  const [simulations, setSimulations] = useState<any[]>([]);
+  const [simulations, setSimulations] = useState<Array<{
+    id: string;
+    name: string;
+    date: string;
+    totalCalls: number;
+    goals: number;
+    personas: number;
+    status: string;
+  }>>([]);
   
   // Configuration Settings State
   const [configSettings, setConfigSettings] = useState({
@@ -93,7 +97,7 @@ export default function BluejaySimulation() {
     { number: 4, title: 'Review' },
   ];
 
-  const sections = [
+  const sections = useMemo(() => [
     { id: 'overview', label: 'Overview' },
     {
       id: 'user-flow', label: 'User Flow',
@@ -108,10 +112,14 @@ export default function BluejaySimulation() {
     { id: 'design-decisions', label: 'Design Decisions' },
     { id: 'implementation', label: 'Implementation Details' },
     { id: 'demo', label: 'Interactive Demo' }
-  ];
+  ], []);
 
   useEffect(() => {
-    setLightMode(localStorage.getItem("theme") === "light");
+    // Theme initialization can be added here if needed
+    const theme = localStorage.getItem("theme");
+    if (theme) {
+      // Handle theme
+    }
   }, []);
 
   const router = useRouter();
@@ -163,7 +171,7 @@ export default function BluejaySimulation() {
 
 
     return () => observer.disconnect();
-  }, [loaded]);
+  }, [loaded, sections]);
 
   const handleBack = () => {
     setExiting(true);
@@ -385,7 +393,7 @@ export default function BluejaySimulation() {
               </header>
 
               <div className="mt-8 rounded-2xl" style={{ background: "#111111" }}>
-                <img src="/hero3.png" className="w-full h-auto object-cover rounded-2xl"></img>
+                <img src="/hero3.png" alt="Bluejay Simulation Hero" className="w-full h-auto object-cover rounded-2xl"></img>
               </div>
 
               <nav className="mt-10 lg:hidden">
@@ -447,7 +455,7 @@ export default function BluejaySimulation() {
                     <strong style={{ color: textColor }}>Proposed Solution</strong>
                     <br></br>
                     <br></br>
-                    This redesign addresses these issues through progressive disclosure and intelligent defaults. By breaking the flow into focused steps, pre-selecting common configurations, and surfacing options contextually based on prior selections, we reduce both visual clutter and decision fatigue. Quick-start templates for popular simulation types enable one-click creation, while power users retain full customization through an "Advanced" path. The result is a dramatically lower barrier to entry and faster time-to-value.
+                    This redesign addresses these issues through progressive disclosure and intelligent defaults. By breaking the flow into focused steps, pre-selecting common configurations, and surfacing options contextually based on prior selections, we reduce both visual clutter and decision fatigue. Quick-start templates for popular simulation types enable one-click creation, while power users retain full customization through an &quot;Advanced&quot; path. The result is a dramatically lower barrier to entry and faster time-to-value.
                   </p>
 
                   <p id="simulation-type" style={{ color: fadedText, fontSize: "0.9rem", marginTop: "1.5rem" }}>
@@ -952,7 +960,7 @@ export default function BluejaySimulation() {
                                     item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                                     item.desc.toLowerCase().includes(searchQuery.toLowerCase())
                                   )
-                                  .map((item, idx) => (
+                                  .map((item) => (
                                   <motion.div
                                     key={item.id}
                                     layout
@@ -1611,7 +1619,7 @@ export default function BluejaySimulation() {
                               // Launch simulation
                               const totalCalls = goals.reduce((sum, g) => sum + g.calls, 0) + personas.reduce((sum, p) => sum + p.calls, 0);
                               const newSimulation = {
-                                id: Date.now(),
+                                id: Date.now().toString(),
                                 name: `Simulation ${simulations.length + 1}`,
                                 date: new Date().toLocaleDateString(),
                                 totalCalls: totalCalls,
